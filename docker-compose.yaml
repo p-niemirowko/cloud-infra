@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+
+  auth-service:
+    build: ../cloud-idenetity-provider
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth
+      SPRING_DATASOURCE_USERNAME: auth_user
+      SPRING_DATASOURCE_PASSWORD: auth_pass
+      SPRING_PROFILE_ACTIVE: docker
+    depends_on:
+      - postgres
+    expose:
+      - "9000"
+
+  property-service:
+    build: ../cloud-property-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/property
+      SPRING_DATASOURCE_USERNAME: property_user
+      SPRING_DATASOURCE_PASSWORD: property_pass
+    depends_on:
+      - postgres
+    expose:
+      - "8081"
+
+  gateway:
+    build: ../cloud-api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - property-service
+
+volumes:
+  postgres-data:

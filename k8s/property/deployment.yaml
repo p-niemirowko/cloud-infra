@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: property-service
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: property-service
+  template:
+    metadata:
+      labels:
+        app: property-service
+    spec:
+      containers:
+        - name: property-service
+          image: pniemirowko/cloudlab-property-service:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/property
+            - name: SPRING_DATASOURCE_USERNAME
+              value: property_user
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: property_pass
+            - name: SPRING_DATASOURCE_HIKARI_INITIALIZATIONFAILTIMEOUT
+              value: "10000"
+#            - name: SPRING_PROFILES_ACTIVE
+#              value: k8s
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
